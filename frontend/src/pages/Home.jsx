@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import homeHero from "../assets/home-hero.png";
 
 const categories = [
   { icon: "⚡", name: "Electrical", description: "Electrical repairs & installations" },
@@ -55,7 +56,8 @@ function Home() {
 
       {/* Hero */}
       <section className="overflow-hidden bg-gradient-to-br from-blue-50 via-white to-sky-100">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-20 md:grid-cols-2 md:py-28">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-16 md:grid-cols-2 md:py-24">
+
           <div>
             <span className="inline-block rounded-full bg-blue-100 px-4 py-2 text-sm font-semibold text-blue-700">
               Your home, our priority
@@ -87,36 +89,17 @@ function Home() {
             </div>
           </div>
 
-          <div className="relative flex min-h-80 items-center justify-center">
-            <div className="absolute h-72 w-72 rounded-full bg-blue-200/60 blur-3xl"></div>
+          {/* Homepage Hero Image */}
+          <div className="relative">
+            <div className="absolute -inset-4 rounded-3xl bg-blue-200/40 blur-2xl"></div>
 
-            <div className="relative w-full max-w-md rounded-3xl border border-white bg-white p-8 shadow-2xl">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-slate-800">Home Care Services</span>
-                <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
-                  Available
-                </span>
-              </div>
-
-              <div className="mt-8 grid grid-cols-2 gap-4">
-                {categories.slice(0, 4).map((item) => (
-                  <Link
-                    key={item.name}
-                    to={`/services/${encodeURIComponent(item.name)}`}
-                    className="rounded-2xl bg-slate-50 p-5 text-center hover:bg-blue-50"
-                  >
-                    <div className="text-4xl">{item.icon}</div>
-                    <p className="mt-3 font-semibold text-slate-700">{item.name}</p>
-                  </Link>
-                ))}
-              </div>
-
-              <div className="mt-6 rounded-xl bg-blue-600 p-4 text-center text-white">
-                <p className="font-bold">Everything your home needs</p>
-                <p className="mt-1 text-sm text-blue-100">All in one place.</p>
-              </div>
-            </div>
+            <img
+              src={homeHero}
+              alt="SmartHome home services"
+              className="relative w-full rounded-3xl object-cover shadow-2xl"
+            />
           </div>
+
         </div>
       </section>
 
@@ -234,4 +217,3 @@ function Home() {
 }
 
 export default Home;
-

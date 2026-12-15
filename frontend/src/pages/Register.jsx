@@ -1,13 +1,16 @@
 
 import { Link } from "react-router-dom";
 import { useState } from "react";
+import { apiRequest } from "../utils/api";
 
 function Register() {
   const [role, setRole] = useState("customer");
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleRegister = (e) => {
+  const handleRegister = async (e) => {
     e.preventDefault();
+    setMessage("");
 
     const formData = new FormData(e.target);
     const password = formData.get("password");
@@ -18,9 +21,44 @@ function Register() {
       return;
     }
 
-    setMessage(
-      "Form validated successfully! Actual account registration will be enabled after backend connection."
-    );
+    const commonData = {
+      fullName: formData.get("fullName"),
+      email: formData.get("email"),
+      phone: formData.get("phone"),
+      address: formData.get("address"),
+    };
+
+    try {
+      setLoading(true);
+
+      if (role === "customer") {
+        await apiRequest("/customers", {
+          method: "POST",
+          body: JSON.stringify(commonData),
+        });
+      } else {
+        const providerData = {
+          ...commonData,
+          serviceCategory: formData.get("serviceCategory"),
+          experience: Number(formData.get("experience")),
+        };
+
+        await apiRequest("/providers", {
+          method: "POST",
+          body: JSON.stringify(providerData),
+        });
+      }
+
+      setMessage(
+        "Registration details saved successfully! Authentication will be enabled in a later step."
+      );
+
+      e.target.reset();
+    } catch (error) {
+      setMessage(error.message || "Registration failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -105,30 +143,60 @@ function Register() {
               name="phone"
               type="tel"
               placeholder="07X XXX XXXX"
+              pattern="[0-9]{10}"
+              title="Enter a 10-digit phone number"
+              required
+              className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-blue-500"
+            />
+          </div>
+
+          <div>
+            <label className="mb-2 block font-semibold">Address</label>
+            <input
+              name="address"
+              type="text"
+              placeholder="Enter your address"
               required
               className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-blue-500"
             />
           </div>
 
           {role === "provider" && (
-            <div>
-              <label className="mb-2 block font-semibold">
-                Service Category
-              </label>
-              <select
-                name="serviceCategory"
-                required
-                className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-blue-500"
-              >
-                <option value="">Select your service</option>
-                <option>Electrical</option>
-                <option>Plumbing</option>
-                <option>AC Repair</option>
-                <option>Cleaning</option>
-                <option>Appliance Repair</option>
-                <option>Painting</option>
-              </select>
-            </div>
+            <>
+              <div>
+                <label className="mb-2 block font-semibold">
+                  Service Category
+                </label>
+                <select
+                  name="serviceCategory"
+                  required
+                  className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-blue-500"
+                >
+                  <option value="">Select your service</option>
+                  <option>Electrical</option>
+                  <option>Plumbing</option>
+                  <option>AC Repair</option>
+                  <option>Cleaning</option>
+                  <option>Appliance Repair</option>
+                  <option>Painting</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="mb-2 block font-semibold">
+                  Experience (Years)
+                </label>
+                <input
+                  name="experience"
+                  type="number"
+                  min="0"
+                  max="60"
+                  placeholder="Enter your experience"
+                  required
+                  className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-blue-500"
+                />
+              </div>
+            </>
           )}
 
           <div>
@@ -165,9 +233,10 @@ function Register() {
 
           <button
             type="submit"
-            className="w-full rounded-xl bg-blue-600 py-3 font-bold text-white hover:bg-blue-700"
+            disabled={loading}
+            className="w-full rounded-xl bg-blue-600 py-3 font-bold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Create Account
+            {loading ? "Registering..." : "Create Account"}
           </button>
         </form>
 
@@ -178,16 +247,9 @@ function Register() {
           </Link>
         </p>
 
-        <Link
-          to="/"
-          className="mt-5 block text-center text-sm text-slate-500"
-        >
-          ← Back to Home
-        </Link>
       </div>
     </div>
   );
 }
 
 export default Register;
-

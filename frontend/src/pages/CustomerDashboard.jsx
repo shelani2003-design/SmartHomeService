@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import BackButton from "../components/BackButton";
 
 function CustomerDashboard() {
   const navigate = useNavigate();
@@ -187,6 +188,8 @@ function CustomerDashboard() {
       </nav>
 
       <main className="mx-auto max-w-7xl px-6 py-10">
+
+        <BackButton />
 
         {/* Welcome Section */}
         <section className="rounded-3xl bg-blue-700 p-8 text-white md:p-12">

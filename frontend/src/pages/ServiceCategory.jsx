@@ -1,5 +1,7 @@
 
 import { Link, useParams } from "react-router-dom";
+import serviceBackground from "../assets/service-bg.png";
+import BackButton from "../components/BackButton";
 
 const serviceData = {
   Electrical: {
@@ -8,150 +10,233 @@ const serviceData = {
     services: [
       { name: "Wiring Installation", icon: "🔌", description: "New electrical wiring and installations" },
       { name: "Light Installation", icon: "💡", description: "Install and replace lights" },
-      { name: "Fan Repair", icon: "🌀", description: "Ceiling fan repairs and installations" },
-      { name: "Switch & Socket Repair", icon: "🔋", description: "Repair switches and electrical sockets" },
-      { name: "Electrical Fault Repair", icon: "🛠️", description: "Find and repair electrical faults" },
-      { name: "CCTV Installation", icon: "📹", description: "Home CCTV installation services" },
+      { name: "Fan Repair", icon: "🌀", description: "Repair and install ceiling fans" },
+      { name: "Switch & Socket Repair", icon: "🔘", description: "Repair switches and electrical sockets" },
+      { name: "Electrical Fault Repair", icon: "⚙️", description: "Identify and repair electrical faults" },
+      { name: "CCTV Installation", icon: "📹", description: "Install CCTV security systems" },
     ],
   },
+
   Plumbing: {
     icon: "🚿",
-    description: "Professional plumbing and water repair services",
+    description: "Professional plumbing and water system services",
     services: [
       { name: "Tap Repair", icon: "🚰", description: "Repair leaking and damaged taps" },
-      { name: "Pipe Repair", icon: "🔧", description: "Fix damaged and leaking pipes" },
-      { name: "Bathroom Plumbing", icon: "🚿", description: "Bathroom plumbing installations and repairs" },
-      { name: "Toilet Repair", icon: "🚽", description: "Toilet repairs and maintenance" },
-      { name: "Water Tank Cleaning", icon: "🛢️", description: "Water tank cleaning services" },
-      { name: "Drain Cleaning", icon: "🧹", description: "Blocked drain cleaning services" },
+      { name: "Pipe Repair", icon: "🔧", description: "Repair damaged and leaking pipes" },
+      { name: "Bathroom Plumbing", icon: "🚿", description: "Bathroom plumbing installation and repairs" },
+      { name: "Toilet Repair", icon: "🚽", description: "Repair toilet and flushing systems" },
+      { name: "Water Tank Cleaning", icon: "🛢️", description: "Clean and maintain water tanks" },
+      { name: "Drain Cleaning", icon: "🧹", description: "Clean blocked drains and pipelines" },
     ],
   },
+
   "AC Repair": {
     icon: "❄️",
     description: "Air conditioning repair and maintenance services",
     services: [
-      { name: "AC Servicing", icon: "❄️", description: "Regular AC cleaning and servicing" },
-      { name: "AC Gas Refill", icon: "🧊", description: "Air conditioner gas refilling" },
-      { name: "AC Installation", icon: "🔧", description: "New AC installation services" },
-      { name: "AC Repair", icon: "🛠️", description: "Repair AC faults and problems" },
-      { name: "AC Deep Cleaning", icon: "🧹", description: "Deep cleaning for air conditioners" },
-      { name: "AC Maintenance", icon: "⚙️", description: "Regular AC maintenance services" },
+      { name: "AC Servicing", icon: "❄️", description: "Regular AC servicing and maintenance" },
+      { name: "AC Gas Refill", icon: "🧊", description: "Refill air conditioner gas" },
+      { name: "AC Installation", icon: "🔧", description: "Install new air conditioning units" },
+      { name: "AC Repair", icon: "🛠️", description: "Repair faulty air conditioning systems" },
+      { name: "AC Deep Cleaning", icon: "🧹", description: "Deep clean AC filters and units" },
+      { name: "AC Maintenance", icon: "⚙️", description: "Maintain AC performance and efficiency" },
     ],
   },
+
   Cleaning: {
     icon: "🧹",
-    description: "Professional cleaning services for your home",
+    description: "Professional home and office cleaning services",
     services: [
-      { name: "House Cleaning", icon: "🏠", description: "Complete home cleaning services" },
-      { name: "Deep Cleaning", icon: "✨", description: "Detailed deep cleaning for your home" },
-      { name: "Sofa Cleaning", icon: "🛋️", description: "Sofa and upholstery cleaning" },
+      { name: "House Cleaning", icon: "🏠", description: "Complete house cleaning services" },
+      { name: "Deep Cleaning", icon: "✨", description: "Detailed deep cleaning services" },
+      { name: "Sofa Cleaning", icon: "🛋️", description: "Clean and refresh sofas" },
       { name: "Bathroom Cleaning", icon: "🚿", description: "Professional bathroom cleaning" },
-      { name: "Kitchen Cleaning", icon: "🍽️", description: "Kitchen and cooking area cleaning" },
+      { name: "Kitchen Cleaning", icon: "🍽️", description: "Clean kitchen areas and surfaces" },
       { name: "Move-in / Move-out Cleaning", icon: "📦", description: "Cleaning before moving in or out" },
     ],
   },
+
   "Appliance Repair": {
-    icon: "🔧",
-    description: "Home appliance repair and maintenance",
+    icon: "🔌",
+    description: "Home appliance repair and maintenance services",
     services: [
-      { name: "Washing Machine Repair", icon: "🧺", description: "Washing machine repairs" },
-      { name: "Refrigerator Repair", icon: "🧊", description: "Fridge repair and maintenance" },
-      { name: "TV Repair", icon: "📺", description: "Television repair services" },
-      { name: "Microwave Repair", icon: "🍲", description: "Microwave oven repairs" },
-      { name: "Oven Repair", icon: "🔥", description: "Electric and gas oven repairs" },
-      { name: "Dishwasher Repair", icon: "🍽️", description: "Dishwasher repair services" },
+      { name: "Washing Machine Repair", icon: "🧺", description: "Repair washing machine problems" },
+      { name: "Refrigerator Repair", icon: "🧊", description: "Repair refrigerator issues" },
+      { name: "TV Repair", icon: "📺", description: "Repair television problems" },
+      { name: "Microwave Repair", icon: "🍲", description: "Repair microwave ovens" },
+      { name: "Oven Repair", icon: "🔥", description: "Repair electric and kitchen ovens" },
+      { name: "Dishwasher Repair", icon: "🍽️", description: "Repair dishwasher machines" },
     ],
   },
+
   Painting: {
     icon: "🎨",
-    description: "Professional interior and exterior painting",
+    description: "Professional interior and exterior painting services",
     services: [
-      { name: "Interior Painting", icon: "🖌️", description: "Painting for interior walls" },
-      { name: "Exterior Painting", icon: "🏡", description: "Exterior house painting" },
-      { name: "Wall Painting", icon: "🎨", description: "Wall painting and finishing" },
-      { name: "Ceiling Painting", icon: "🏠", description: "Ceiling painting services" },
-      { name: "Door & Window Painting", icon: "🚪", description: "Painting doors and windows" },
-      { name: "Wall Repair & Painting", icon: "🛠️", description: "Wall preparation and repainting" },
+      { name: "Interior Painting", icon: "🏠", description: "Paint interior walls and rooms" },
+      { name: "Exterior Painting", icon: "🏡", description: "Paint exterior walls and surfaces" },
+      { name: "Wall Painting", icon: "🎨", description: "Professional wall painting services" },
+      { name: "Ceiling Painting", icon: "🖌️", description: "Paint and refresh ceilings" },
+      { name: "Door & Window Painting", icon: "🚪", description: "Paint doors and window frames" },
+      { name: "Wall Repair & Painting", icon: "🛠️", description: "Repair damaged walls and repaint" },
     ],
   },
 };
 
 function ServiceCategory() {
   const { categoryName } = useParams();
-  const category = serviceData[categoryName];
+
+  let decodedCategoryName = categoryName;
+
+  try {
+    decodedCategoryName = decodeURIComponent(categoryName || "");
+  } catch {
+    decodedCategoryName = categoryName || "";
+  }
+
+  const categoryEntry = Object.entries(serviceData).find(
+    ([name]) =>
+      name.toLowerCase().trim() ===
+      decodedCategoryName.toLowerCase().trim()
+  );
+
+  const category = categoryEntry ? categoryEntry[1] : null;
 
   if (!category) {
-    return <div className="p-10 text-center">Category not found.</div>;
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50">
+        <h1 className="text-3xl font-bold text-gray-800">
+          Category Not Found
+        </h1>
+
+        <Link
+          to="/"
+          className="mt-5 rounded-lg bg-blue-600 px-6 py-3 text-white"
+        >
+          Back to Home
+        </Link>
+      </div>
+    );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <nav className="border-b border-slate-100 bg-white px-6 py-5">
-        <div className="mx-auto flex max-w-7xl items-center justify-between">
-          <Link to="/" className="text-2xl font-extrabold text-blue-700">
-            Smart<span className="text-slate-800">Home.</span>
-          </Link>
-          <Link to="/login" className="rounded-lg bg-blue-600 px-5 py-2.5 font-semibold text-white hover:bg-blue-700">
-            Login
-          </Link>
+    <div className="min-h-screen bg-slate-50 px-4 py-8 sm:px-6">
+      <div className="mx-auto max-w-7xl">
+
+        {/* Back Button */}
+        <div className="mb-6">
+          <BackButton />
         </div>
-      </nav>
 
-      <section className="bg-gradient-to-br from-blue-50 to-sky-100 px-6 py-16">
-        <div className="mx-auto max-w-7xl">
-          <Link to="/" className="font-semibold text-blue-600 hover:text-blue-800">
-            ← Back to Home
-          </Link>
+        {/* Category Banner */}
+        <section className="relative mb-10 grid min-h-[300px] overflow-hidden rounded-3xl bg-blue-950 shadow-lg md:grid-cols-2">
 
-          <div className="mt-8 text-center">
-            <div className="text-6xl">{category.icon}</div>
-            <h1 className="mt-5 text-4xl font-extrabold text-slate-900">
-              {categoryName} Services
+          <div className="relative z-10 flex flex-col justify-center px-7 py-10 text-white sm:px-12 md:py-14">
+
+            <p className="mb-3 font-semibold uppercase tracking-widest text-blue-200">
+              SmartHome Services
+            </p>
+
+            <div className="mb-3 text-5xl">
+              {category.icon}
+            </div>
+
+            <h1 className="text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">
+              {decodedCategoryName} Services
             </h1>
-            <p className="mt-4 text-lg text-slate-600">{category.description}</p>
-            <p className="mt-3 font-medium text-blue-700">Choose the service you need</p>
+
+            <p className="mt-4 max-w-lg text-sm leading-7 text-blue-100 sm:text-base">
+              {category.description}. Find trusted professionals and
+              choose the right service for your home.
+            </p>
+
+            <div className="mt-6 inline-flex w-fit items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-medium text-white">
+              ✓ Trusted Home Service Professionals
+            </div>
+
           </div>
-        </div>
-      </section>
 
-      <section className="mx-auto max-w-7xl px-6 py-16">
-        <div className="text-center">
-          <p className="font-bold uppercase tracking-widest text-blue-600">
-            Available Services
+          <div className="relative min-h-[220px] md:min-h-full">
+            <img
+              src={serviceBackground}
+              alt={`${decodedCategoryName} services`}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+
+            <div className="absolute inset-0 bg-gradient-to-r from-blue-950/40 to-transparent md:from-blue-950/10" />
+          </div>
+
+        </section>
+
+        {/* Available Services Heading */}
+        <section className="mb-8">
+          <p className="font-semibold text-blue-600">
+            Explore {decodedCategoryName}
           </p>
-          <h2 className="mt-3 text-3xl font-extrabold text-slate-900">
-            Explore {categoryName} Services
-          </h2>
-        </div>
 
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {category.services.map((service) => (
-            <div key={service.name} className="rounded-2xl border border-slate-100 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg">
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-4xl">
+          <h2 className="mt-2 text-2xl font-bold text-slate-800 sm:text-3xl">
+            Available Services
+          </h2>
+
+          <p className="mt-2 text-slate-500">
+            Choose the service you need from our available options.
+          </p>
+        </section>
+
+        {/* Service Cards */}
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+
+          {category.services.map((service, index) => (
+            <div
+              key={index}
+              className="flex flex-col rounded-2xl border border-slate-100 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+            >
+
+              <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-4xl">
                 {service.icon}
               </div>
 
-              <h3 className="mt-5 text-xl font-bold text-slate-800">
+              <h3 className="mb-2 text-xl font-bold text-slate-800">
                 {service.name}
               </h3>
-              <p className="mt-3 text-sm leading-6 text-slate-500">
+
+              <p className="mb-6 flex-1 text-sm leading-6 text-slate-600">
                 {service.description}
               </p>
 
               <Link
-                to={`/services/${encodeURIComponent(categoryName)}/${encodeURIComponent(service.name)}`}
-                className="mt-6 block w-full rounded-xl bg-blue-600 px-5 py-3 text-center font-semibold text-white transition hover:bg-blue-700"
+                to={`/services/${encodeURIComponent(
+                  categoryEntry[0]
+                )}/${encodeURIComponent(service.name)}`}
+                className="inline-flex w-full items-center justify-center rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700"
               >
-                View Details →
+                Select Service →
               </Link>
+
             </div>
           ))}
-        </div>
-      </section>
 
-      <footer className="bg-slate-950 px-6 py-8 text-center text-sm text-slate-400">
-        © 2026 SmartHome Service. All rights reserved.
-      </footer>
+        </div>
+
+        {/* Bottom Section */}
+        <div className="mt-12 rounded-2xl bg-blue-50 px-6 py-8 text-center">
+          <h2 className="text-2xl font-bold text-slate-800">
+            Need Help With Your Home?
+          </h2>
+
+          <p className="mt-3 text-slate-600">
+            Explore our services and find the right professional for your needs.
+          </p>
+
+          <Link
+            to="/"
+            className="mt-6 inline-block font-semibold text-blue-700 hover:text-blue-900 hover:underline"
+          >
+            ← Back to Home
+          </Link>
+        </div>
+
+      </div>
     </div>
   );
 }

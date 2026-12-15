@@ -1,32 +1,80 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { apiRequest } from "../utils/api";
+import BackButton from "../components/BackButton";
+import serviceBackground from "../assets/service-bg.png";
 
 function MyBookings() {
-  const [bookings, setBookings] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem("myBookings") || "[]");
-    } catch {
-      return [];
-    }
-  });
-
-  const [reviews, setReviews] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem("reviews") || "[]");
-    } catch {
-      return [];
-    }
-  });
-
+  const [bookings, setBookings] = useState([]);
+  const [reviews, setReviews] = useState([]);
   const [selectedRatings, setSelectedRatings] = useState({});
   const [reviewComments, setReviewComments] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    localStorage.setItem("reviews", JSON.stringify(reviews));
-  }, [reviews]);
+    loadBookings();
+  }, []);
 
-  const submitReview = (booking) => {
+  const loadBookings = async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const localBookings = JSON.parse(
+        localStorage.getItem("myBookings") || "[]"
+      );
+
+      const localBookingIds = new Set(
+        localBookings.map((booking) => String(booking.id))
+      );
+
+      const [allBookings, allReviews] = await Promise.all([
+        apiRequest("/bookings"),
+        apiRequest("/reviews"),
+      ]);
+
+      const customerBookings = allBookings
+        .filter((booking) =>
+          localBookingIds.has(String(booking.id))
+        )
+        .map((booking) => {
+          const localBooking = localBookings.find(
+            (item) => String(item.id) === String(booking.id)
+          );
+
+          const description = booking.description || "";
+          const phoneMatch = description.match(
+            /Contact Number:\s*(\d+)/
+          );
+          const notesMatch = description.match(
+            /Additional Notes:\s*(.*)/
+          );
+
+          return {
+            ...booking,
+            category: booking.serviceCategory,
+            service: booking.serviceName,
+            phone: phoneMatch ? phoneMatch[1] : localBooking?.phone || "",
+            notes:
+              notesMatch && notesMatch[1] !== "None"
+                ? notesMatch[1]
+                : "",
+            providerPrice: localBooking?.providerPrice || "",
+          };
+        });
+
+      setBookings(customerBookings);
+      setReviews(allReviews);
+    } catch (err) {
+      setError(err.message || "Unable to load bookings.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const submitReview = async (booking) => {
     const rating = selectedRatings[booking.id];
     const comment = reviewComments[booking.id]?.trim() || "";
 
@@ -41,7 +89,7 @@ function MyBookings() {
     }
 
     const alreadyReviewed = reviews.some(
-      (review) => review.bookingId === booking.id
+      (review) => String(review.bookingId) === String(booking.id)
     );
 
     if (alreadyReviewed) {
@@ -49,117 +97,195 @@ function MyBookings() {
       return;
     }
 
-    const newReview = {
-      id: Date.now(),
-      bookingId: booking.id,
-      customerName: "Customer",
-      providerName: booking.providerName,
-      service: booking.service,
-      category: booking.category,
-      rating: Number(rating),
-      comment,
-      date: new Date().toLocaleDateString(),
-    };
+    try {
+      const reviewData = {
+        bookingId: booking.id,
+        customerEmail: booking.customerEmail,
+        customerName: booking.customerName,
+        providerName: booking.providerName,
+        comment,
+        rating: Number(rating),
+        reviewDate: new Date().toLocaleDateString(),
+      };
 
-    setReviews((previous) => [...previous, newReview]);
+      const savedReview = await apiRequest("/reviews", {
+        method: "POST",
+        body: JSON.stringify(reviewData),
+      });
 
-    alert("Thank you! Your review has been submitted.");
+      setReviews((previous) => [...previous, savedReview]);
 
-    setSelectedRatings((previous) => ({
-      ...previous,
-      [booking.id]: "",
-    }));
+      alert("Thank you! Your review has been submitted.");
 
-    setReviewComments((previous) => ({
-      ...previous,
-      [booking.id]: "",
-    }));
+      setSelectedRatings((previous) => ({
+        ...previous,
+        [booking.id]: "",
+      }));
+
+      setReviewComments((previous) => ({
+        ...previous,
+        [booking.id]: "",
+      }));
+    } catch (err) {
+      alert(err.message || "Unable to submit review.");
+    }
   };
 
+  const getStatusStyle = (status) => {
+    switch (status) {
+      case "Accepted":
+        return "bg-blue-100 text-blue-700";
+      case "Completed":
+        return "bg-green-100 text-green-700";
+      case "Rejected":
+        return "bg-red-100 text-red-700";
+      default:
+        return "bg-yellow-100 text-yellow-700";
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <p className="text-lg font-semibold text-slate-600">
+          Loading your bookings...
+        </p>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-slate-50 px-6 py-10">
-      <div className="mx-auto max-w-5xl">
-        <Link to="/" className="text-blue-600 hover:underline">
-          ← Back to Home
-        </Link>
+    <div className="min-h-screen bg-slate-50">
+      {/* Back Button */}
+      <div className="mx-auto max-w-6xl px-6 pt-8">
+        <BackButton />
+      </div>
 
-        <div className="mt-8">
-          <h1 className="text-3xl font-bold text-slate-800">
-            My Bookings
-          </h1>
-          <p className="mt-2 text-slate-600">
-            View and track your service booking requests.
-          </p>
+      {/* Page Banner */}
+      <section className="mx-auto mt-6 max-w-6xl px-6">
+        <div
+          className="relative overflow-hidden rounded-3xl bg-cover bg-center shadow-lg"
+          style={{
+            backgroundImage: `url(${serviceBackground})`,
+          }}
+        >
+          <div className="absolute inset-0 bg-gradient-to-r from-blue-950/95 via-blue-900/80 to-blue-800/30" />
+
+          <div className="relative z-10 px-8 py-14 md:px-14 md:py-20">
+            <p className="mb-3 font-semibold uppercase tracking-widest text-blue-200">
+              SmartHomeService
+            </p>
+
+            <h1 className="text-3xl font-extrabold text-white md:text-5xl">
+              My Bookings
+            </h1>
+
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-blue-100 md:text-lg">
+              View your service requests, track booking statuses,
+              and share your experience with our service providers.
+            </p>
+
+            <div className="mt-6 inline-flex items-center rounded-full bg-white/15 px-5 py-2 text-sm font-semibold text-white backdrop-blur-sm">
+              {bookings.length} Booking{bookings.length !== 1 ? "s" : ""}
+            </div>
+          </div>
         </div>
+      </section>
 
-        {bookings.length === 0 ? (
-          <div className="mt-8 rounded-2xl bg-white p-10 text-center shadow-sm">
+      {/* Booking Details */}
+      <main className="mx-auto max-w-6xl px-6 py-10">
+        {error && (
+          <div className="rounded-xl bg-red-50 p-4 text-red-700">
+            {error}
+          </div>
+        )}
+
+        {!error && bookings.length === 0 ? (
+          <div className="mt-4 rounded-2xl border border-slate-100 bg-white p-10 text-center shadow-sm">
+            <div className="mb-4 text-5xl">📋</div>
+
             <h2 className="text-xl font-bold text-slate-800">
               No Bookings Yet
             </h2>
+
             <p className="mt-2 text-slate-600">
               You haven't made any service bookings yet.
             </p>
+
             <Link
               to="/"
-              className="mt-6 inline-block rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white hover:bg-blue-700"
+              className="mt-6 inline-block rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
             >
               Find a Service
             </Link>
           </div>
         ) : (
-          <div className="mt-8 space-y-5">
+          <div className="space-y-6">
             {[...bookings].reverse().map((booking) => {
               const existingReview = reviews.find(
-                (review) => review.bookingId === booking.id
+                (review) =>
+                  String(review.bookingId) === String(booking.id)
               );
 
               return (
                 <div
                   key={booking.id}
-                  className="rounded-2xl bg-white p-6 shadow-sm"
+                  className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm transition hover:shadow-md"
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div>
-                      <p className="text-sm font-semibold text-blue-600">
-                        {booking.category}
-                      </p>
+                  <div className="border-b border-slate-100 p-6">
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                      <div>
+                        <p className="text-sm font-semibold uppercase tracking-wide text-blue-600">
+                          {booking.category}
+                        </p>
 
-                      <h2 className="mt-1 text-xl font-bold text-slate-800">
-                        {booking.service}
-                      </h2>
+                        <h2 className="mt-1 text-xl font-bold text-slate-800 md:text-2xl">
+                          {booking.service}
+                        </h2>
 
-                      <p className="mt-2 text-slate-600">
-                        Provider: {booking.providerName}
-                      </p>
+                        <p className="mt-2 text-slate-600">
+                          Provider:{" "}
+                          <span className="font-semibold text-slate-800">
+                            {booking.providerName}
+                          </span>
+                        </p>
+                      </div>
+
+                      <span
+                        className={`rounded-full px-4 py-2 text-sm font-semibold ${getStatusStyle(
+                          booking.status
+                        )}`}
+                      >
+                        {booking.status}
+                      </span>
                     </div>
-
-                    <span className="rounded-full bg-yellow-100 px-4 py-2 text-sm font-semibold text-yellow-700">
-                      {booking.status}
-                    </span>
                   </div>
 
-                  <div className="mt-5 grid gap-3 border-t border-slate-100 pt-5 text-sm text-slate-600 md:grid-cols-2">
+                  <div className="grid gap-4 bg-slate-50/70 p-6 text-sm text-slate-600 md:grid-cols-2">
                     <p>📅 Date: {booking.bookingDate}</p>
                     <p>🕒 Time: {booking.bookingTime}</p>
                     <p>📍 Address: {booking.address}</p>
-                    <p>📞 Phone: {booking.phone}</p>
+                    <p>📞 Phone: {booking.phone || "Not available"}</p>
 
-                    <p className="font-bold text-blue-700">
-                      Price: {booking.providerPrice}
-                    </p>
+                    {booking.providerPrice && (
+                      <p className="font-bold text-blue-700">
+                        💰 Price: {booking.providerPrice}
+                      </p>
+                    )}
 
                     {booking.notes && (
-                      <p>Additional Notes: {booking.notes}</p>
+                      <p className="md:col-span-2">
+                        📝 Additional Notes: {booking.notes}
+                      </p>
                     )}
                   </div>
 
                   {booking.status === "Completed" && (
-                    <div className="mt-6 border-t border-slate-100 pt-5">
+                    <div className="border-t border-slate-100 p-6">
                       {existingReview ? (
-                        <div className="rounded-xl bg-green-50 p-5">
+                        <div className="rounded-xl border border-green-100 bg-green-50 p-5">
                           <p className="font-bold text-green-700">
-                            <escape>✓</escape> Review Submitted
+                            ✓ Review Submitted
                           </p>
 
                           <p className="mt-2 text-lg text-yellow-500">
@@ -196,10 +322,10 @@ function MyBookings() {
                                       [booking.id]: star,
                                     }))
                                   }
-                                  className={`text-3xl ${
+                                  className={`text-3xl transition ${
                                     star <= (selectedRatings[booking.id] || 0)
                                       ? "text-yellow-400"
-                                      : "text-slate-300"
+                                      : "text-slate-300 hover:text-yellow-300"
                                   }`}
                                 >
                                   ★
@@ -218,13 +344,13 @@ function MyBookings() {
                             }
                             placeholder="Write your review here..."
                             rows="4"
-                            className="mt-4 w-full rounded-xl border border-slate-300 p-4 outline-blue-500"
+                            className="mt-4 w-full rounded-xl border border-slate-300 p-4 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                           />
 
                           <button
                             type="button"
                             onClick={() => submitReview(booking)}
-                            className="mt-4 rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white hover:bg-blue-700"
+                            className="mt-4 rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
                           >
                             Submit Review
                           </button>
@@ -237,7 +363,7 @@ function MyBookings() {
             })}
           </div>
         )}
-      </div>
+      </main>
     </div>
   );
 }

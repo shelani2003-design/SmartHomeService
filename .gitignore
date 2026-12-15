@@ -23,3 +23,9 @@ Thumbs.db
 
 # Local certificate files
 *.pem
+# Backend error and log files
+backend/*error*.txt
+backend/*.log
+
+# Local environment configuration
+application-local.properties

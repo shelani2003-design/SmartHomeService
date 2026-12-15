@@ -101,10 +101,6 @@ function Login() {
           </Link>
         </p>
 
-        <Link to="/" className="mt-6 block text-center text-sm text-slate-500 hover:text-blue-600">
-          ← Back to Home
-        </Link>
-
       </div>
     </div>
   );
